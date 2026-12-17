@@ -156,6 +156,72 @@ function extractJsonObject(raw: string): Record<string, unknown> {
   }
 }
 
+function isTransientUpstreamError(error: unknown): boolean {
+  const msg = error instanceof Error ? error.message : String(error ?? '');
+  return (
+    /\b(503|502|504|429)\b/.test(msg) ||
+    /high demand|unavailable|overloaded|temporarily|timeout|econnreset/i.test(msg)
+  );
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function runInteractionWithRetry(
+  ai: GoogleGenAI,
+  request: {
+    input: Parameters<GoogleGenAI['interactions']['create']>[0]['input'];
+    system_instruction: string;
+    response_format?: Parameters<
+      GoogleGenAI['interactions']['create']
+    >[0]['response_format'];
+    tools?: Parameters<GoogleGenAI['interactions']['create']>[0]['tools'];
+  }
+) {
+  const attempts: Array<{
+    model: 'gemini-4-hydrogen' | 'gemini-3.5-flash-lite';
+    delayMs: number;
+    useThinkingLow: boolean;
+  }> = [
+    {model: 'gemini-4-hydrogen', delayMs: 0, useThinkingLow: true},
+    {model: 'gemini-4-hydrogen', delayMs: 700, useThinkingLow: true},
+    {model: 'gemini-3.5-flash-lite', delayMs: 1200, useThinkingLow: false},
+  ];
+
+  let lastError: unknown;
+  for (const attempt of attempts) {
+    if (attempt.delayMs > 0) {
+      await sleep(attempt.delayMs);
+    }
+    try {
+      return await ai.interactions.create({
+        model: attempt.model,
+        input: request.input,
+        system_instruction: request.system_instruction,
+        ...(request.response_format
+          ? {response_format: request.response_format}
+          : {}),
+        ...(request.tools ? {tools: request.tools} : {}),
+        ...(attempt.useThinkingLow
+          ? {generation_config: {thinking_level: 'low'}}
+          : {}),
+        store: false,
+      });
+    } catch (err) {
+      lastError = err;
+      if (!isTransientUpstreamError(err)) {
+        throw err;
+      }
+      console.warn(
+        `Tentative ${attempt.model} échouée (erreur transitoire), nouvelle tentative...`
+      );
+    }
+  }
+
+  throw lastError;
+}
+
 async function createServer() {
   const app = express();
   app.use(express.json({limit: '12mb'}));
@@ -206,12 +272,10 @@ Propose un rebranding complet et élégant adapté à l'activité de ce site.
 Réponds UNIQUEMENT par un objet JSON valide respectant exactement ces clés :
 brandName, subtitle, tagline, sector, websiteUrl, styleKey (minimaliste|luxe|tech|editorial|organique), fontPairId (cormorant-jakarta|playfair-dm|outfit-jakarta|fraunces-manrope|bodoni-dm), palette { name, subtitle, lightBg, lightInk, lightMuted, darkBg, darkInk, darkMuted, accent }, concepts [3 objets { id: "arche-nova"|"monogramme-an"|"atelier-epure", name, tagline, description, archetype: "arch"|"octagon"|"orbit"|"prism"|"crest"|"horizon" }], brandStory.`;
 
-        const interaction = await ai.interactions.create({
-          model: 'gemini-4-hydrogen',
+        const interaction = await runInteractionWithRetry(ai, {
           input: urlPrompt,
           system_instruction: systemInstruction,
           tools: [{type: 'url_context'}],
-          store: false,
         });
         rawText = interaction.output_text || '';
       } else if (mode === 'image') {
@@ -227,8 +291,7 @@ ${body.extractedColors?.length ? `Couleurs dominantes détectées dans l'image :
 ${body.prompt ? `Précisions : ${body.prompt}` : ''}
 Décris l'inspiration géométrique captée dans l'image et traduis-la dans les 3 concepts vectoriels.`;
 
-        const interaction = await ai.interactions.create({
-          model: 'gemini-4-hydrogen',
+        const interaction = await runInteractionWithRetry(ai, {
           input: [
             {
               type: 'image',
@@ -246,7 +309,6 @@ Décris l'inspiration géométrique captée dans l'image et traduis-la dans les 
             mime_type: 'application/json',
             schema: BRAND_JSON_SCHEMA,
           },
-          store: false,
         });
         rawText = interaction.output_text || '';
       } else if (mode === 'prompt') {
@@ -257,8 +319,7 @@ Décris l'inspiration géométrique captée dans l'image et traduis-la dans les 
           });
           return;
         }
-        const interaction = await ai.interactions.create({
-          model: 'gemini-4-hydrogen',
+        const interaction = await runInteractionWithRetry(ai, {
           input: `Crée une identité visuelle complète à partir de cette vision créative :\n"${freePrompt}"`,
           system_instruction: systemInstruction,
           response_format: {
@@ -266,7 +327,6 @@ Décris l'inspiration géométrique captée dans l'image et traduis-la dans les 
             mime_type: 'application/json',
             schema: BRAND_JSON_SCHEMA,
           },
-          store: false,
         });
         rawText = interaction.output_text || '';
       } else {
@@ -276,8 +336,7 @@ Décris l'inspiration géométrique captée dans l'image et traduis-la dans les 
         const style = (body.style || '').trim() || 'Luxe';
         const slogan = (body.slogan || '').trim();
 
-        const interaction = await ai.interactions.create({
-          model: 'gemini-4-hydrogen',
+        const interaction = await runInteractionWithRetry(ai, {
           input: `Crée une identité visuelle complète pour la marque :
 - Nom : ${brandName}
 - Secteur : ${sector}
@@ -290,7 +349,6 @@ Adapte le choix typographique, la palette de couleurs et les 3 propositions de l
             mime_type: 'application/json',
             schema: BRAND_JSON_SCHEMA,
           },
-          store: false,
         });
         rawText = interaction.output_text || '';
       }
@@ -399,6 +457,23 @@ Adapte le choix typographique, la palette de couleurs et les 3 propositions de l
       const errMsg =
         error instanceof Error ? error.message : 'Erreur inattendue lors de la génération.';
       console.error('Gemini /api/generate-brand error:', errMsg);
+
+      if (isTransientUpstreamError(error)) {
+        res.status(503).json({
+          error:
+            "Le service d'IA connaît un pic de charge temporaire malgré plusieurs tentatives. Veuillez réessayer dans quelques secondes.",
+        });
+        return;
+      }
+
+      if (/API_KEY_INVALID|PERMISSION_DENIED|403/i.test(errMsg)) {
+        res.status(403).json({
+          error:
+            'Clé API Gemini invalide ou non autorisée. Vérifiez votre clé dans Settings > Secrets.',
+        });
+        return;
+      }
+
       res.status(502).json({
         error: `Impossible de finaliser la génération IA : ${errMsg}`,
       });
