@@ -67,26 +67,29 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
   return (
     <>
       {/* Section 2: 3 Concepts + 3 Lockup Variations */}
-      <section id="declinaisons" className="py-16 md:py-24 border-t border-black/8">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+      <section
+        id="declinaisons"
+        className="py-12 sm:py-16 lg:py-24 border-t border-black/8 dark:border-white/8"
+      >
+        <div className="max-w-[1440px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 lg:mb-12">
             <div className="max-w-2xl">
-              <p className="text-xs font-medium text-[#6E6B65] mb-2">
+              <p className="text-xs font-medium text-[#6E6B65] dark:text-[#98938B] mb-2">
                 Architecture de marque · 3 propositions vectorielles pour{' '}
-                <span className="text-[#141413] font-semibold">
+                <span className="text-[#141413] dark:text-[#F6F4EF] font-semibold">
                   {identity.brandName}
                 </span>
               </p>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl font-semibold tracking-tight text-[#141413] text-balance">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#F6F4EF] text-balance">
                 Trois directions créatives adaptées à votre positionnement
               </h2>
             </div>
-            <p className="text-xs text-[#5D5A54] max-w-sm leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#5D5A54] dark:text-[#A19D94] max-w-md leading-relaxed">
               {identity.brandStory}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 lg:mb-14">
             {concepts.map((item) => {
               const isSelected = config.concept === item.id;
               return (
@@ -96,12 +99,12 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
                   onClick={() => onSelectConcept(item.id)}
                   className={`text-left rounded-xl border transition-all duration-150 overflow-hidden cursor-pointer flex flex-col ${
                     isSelected
-                      ? 'border-[#141413] bg-white shadow-sm ring-1 ring-[#141413]'
-                      : 'border-black/10 bg-white/70 hover:bg-white hover:border-black/25'
+                      ? 'border-[#141413] dark:border-[#C29B57] bg-white dark:bg-[#161619] shadow-sm ring-1 ring-[#141413] dark:ring-[#C29B57]'
+                      : 'border-black/10 dark:border-white/10 bg-white/75 dark:bg-[#161619]/75 hover:bg-white dark:hover:bg-[#161619] hover:border-black/25 dark:hover:border-white/25'
                   }`}
                 >
                   <div
-                    className="h-44 w-full flex items-center justify-center p-6 border-b border-black/6"
+                    className="h-44 w-full flex items-center justify-center p-6 border-b border-black/6 dark:border-white/8"
                     style={{backgroundColor: bg}}
                   >
                     <ArtNovaLogo
@@ -125,19 +128,19 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
                   <div className="p-6 flex-1 flex flex-col justify-between gap-3">
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-xs font-[family-name:var(--font-mono)] text-[#6E6B65] tabular-nums">
+                        <span className="text-xs font-[family-name:var(--font-mono)] text-[#6E6B65] dark:text-[#98938B] tabular-nums">
                           {item.code} · {item.tagline}
                         </span>
                         {isSelected && (
-                          <span className="text-xs font-semibold text-[#141413]">
+                          <span className="text-xs font-semibold text-[#141413] dark:text-[#C29B57]">
                             Sélectionné
                           </span>
                         )}
                       </div>
-                      <h3 className="text-base font-semibold text-[#141413] mb-2">
+                      <h3 className="text-base font-semibold text-[#141413] dark:text-[#F6F4EF] mb-2">
                         {item.name}
                       </h3>
-                      <p className="text-sm text-[#5D5A54] leading-relaxed">
+                      <p className="text-sm text-[#5D5A54] dark:text-[#A19D94] leading-relaxed">
                         {item.description}
                       </p>
                     </div>
@@ -158,12 +161,12 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
                   onClick={() => onSelectLayout(l.id)}
                   className={`text-left rounded-xl border p-6 transition-all cursor-pointer ${
                     isSelected
-                      ? 'border-[#141413] bg-white shadow-xs'
-                      : 'border-black/8 bg-white/60 hover:bg-white hover:border-black/20'
+                      ? 'border-[#141413] dark:border-[#C29B57] bg-white dark:bg-[#161619] shadow-xs'
+                      : 'border-black/8 dark:border-white/10 bg-white/65 dark:bg-[#161619]/75 hover:bg-white dark:hover:bg-[#161619] hover:border-black/20 dark:hover:border-white/25'
                   }`}
                 >
                   <div
-                    className="h-32 rounded-lg flex items-center justify-center p-4 mb-4 border border-black/6"
+                    className="h-32 rounded-lg flex items-center justify-center p-4 mb-4 border border-black/6 dark:border-white/8"
                     style={{backgroundColor: bg}}
                   >
                     <ArtNovaLogo
@@ -190,16 +193,16 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
                     />
                   </div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <h4 className="text-sm font-semibold text-[#141413]">
+                    <h4 className="text-sm font-semibold text-[#141413] dark:text-[#F6F4EF]">
                       {l.label}
                     </h4>
                     {isSelected && (
-                      <span className="text-xs font-medium text-[#6E6B65]">
+                      <span className="text-xs font-medium text-[#6E6B65] dark:text-[#C29B57]">
                         Actif
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-[#5D5A54] leading-relaxed">
+                  <p className="text-xs text-[#5D5A54] dark:text-[#A19D94] leading-relaxed">
                     {l.usage}
                   </p>
                 </button>
@@ -210,23 +213,26 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
       </section>
 
       {/* Section 4: Brand Guidelines / Charte Graphique Automatisée */}
-      <section id="charte" className="py-16 md:py-24 border-t border-black/8">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <section
+        id="charte"
+        className="py-12 sm:py-16 lg:py-24 border-t border-black/8 dark:border-white/8"
+      >
+        <div className="max-w-[1440px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-5 space-y-4">
-              <p className="text-xs font-medium text-[#6E6B65]">
+              <p className="text-xs font-medium text-[#6E6B65] dark:text-[#98938B]">
                 Charte graphique automatisée · {identity.sector}
               </p>
-              <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl font-semibold tracking-tight text-[#141413] text-balance">
+              <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#F6F4EF] text-balance">
                 Constantes chromatiques, espacement et typographie
               </h2>
-              <p className="text-sm text-[#5D5A54] leading-relaxed">
+              <p className="text-sm text-[#5D5A54] dark:text-[#A19D94] leading-relaxed">
                 Chaque déclinaison de{' '}
-                <strong className="font-semibold text-[#141413]">
+                <strong className="font-semibold text-[#141413] dark:text-[#F6F4EF]">
                   {identity.brandName}
                 </strong>{' '}
                 respecte une zone d&apos;exclusion minimale de{' '}
-                <span className="font-[family-name:var(--font-mono)] text-[#141413]">
+                <span className="font-[family-name:var(--font-mono)] text-[#141413] dark:text-[#F6F4EF]">
                   1× module d&apos;emblème
                 </span>{' '}
                 sur les quatre côtés, avec une taille minimale recommandée de
@@ -236,7 +242,7 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
               {/* Safe Zone Diagram */}
               <div className="pt-2">
                 <div
-                  className="rounded-xl border border-black/10 p-6 flex items-center justify-center relative"
+                  className="rounded-xl border border-black/10 dark:border-white/10 p-6 flex items-center justify-center relative"
                   style={{backgroundColor: bg}}
                 >
                   <div
@@ -278,20 +284,20 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
                 {colorSwatches.map((swatch) => (
                   <div
                     key={swatch.label}
-                    className="rounded-lg border border-black/10 bg-white overflow-hidden"
+                    className="rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#161619] overflow-hidden"
                   >
                     <div
-                      className="h-20 w-full border-b border-black/8"
+                      className="h-20 w-full border-b border-black/8 dark:border-white/8"
                       style={{backgroundColor: swatch.hex}}
                     />
                     <div className="p-3 space-y-0.5">
-                      <p className="text-xs font-semibold text-[#141413]">
+                      <p className="text-xs font-semibold text-[#141413] dark:text-[#F6F4EF]">
                         {swatch.label}
                       </p>
-                      <p className="text-xs font-[family-name:var(--font-mono)] text-[#141413] uppercase tabular-nums">
+                      <p className="text-xs font-[family-name:var(--font-mono)] text-[#141413] dark:text-[#E5E1D8] uppercase tabular-nums">
                         {swatch.hex}
                       </p>
-                      <p className="text-[11px] font-[family-name:var(--font-mono)] text-[#6E6B65] tabular-nums">
+                      <p className="text-[11px] font-[family-name:var(--font-mono)] text-[#6E6B65] dark:text-[#98938B] tabular-nums">
                         {hexToRgbString(swatch.hex)}
                       </p>
                     </div>
@@ -300,54 +306,57 @@ export const BrandVariations: React.FC<BrandVariationsProps> = ({
               </div>
 
               {/* Typography & Spec Table */}
-              <div className="rounded-xl border border-black/10 bg-white divide-y divide-black/8">
+              <div className="rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#161619] divide-y divide-black/8 dark:divide-white/8">
                 <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-[#6E6B65]">
+                    <p className="text-xs text-[#6E6B65] dark:text-[#98938B]">
                       Typographie de marque (Titres &amp; Logotype)
                     </p>
                     <p
-                      className="text-2xl font-semibold text-[#141413]"
+                      className="text-2xl font-semibold text-[#141413] dark:text-[#F6F4EF]"
                       style={{fontFamily: fontPair.displayFamily}}
                     >
                       {fontPair.displayLabel} · {fontPair.vibe}
                     </p>
                   </div>
-                  <span className="text-xs font-[family-name:var(--font-mono)] text-[#5D5A54] tabular-nums">
+                  <span className="text-xs font-[family-name:var(--font-mono)] text-[#5D5A54] dark:text-[#A19D94] tabular-nums">
                     600 / 500{fontPair.supportsItalic ? 'i' : ''}
                   </span>
                 </div>
 
                 <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-[#6E6B65]">
+                    <p className="text-xs text-[#6E6B65] dark:text-[#98938B]">
                       Typographie d&apos;interface &amp; corps de texte
                     </p>
                     <p
-                      className="text-base font-semibold tracking-wide text-[#141413]"
+                      className="text-base font-semibold tracking-wide text-[#141413] dark:text-[#F6F4EF]"
                       style={{fontFamily: fontPair.bodyFamily}}
                     >
                       {fontPair.bodyLabel} · Lisibilité UI &amp; Cartels
                     </p>
                   </div>
-                  <span className="text-xs font-[family-name:var(--font-mono)] text-[#5D5A54] tabular-nums">
-                    Chasse {config.letterSpacing > 0 ? `+${config.letterSpacing}` : config.letterSpacing}
+                  <span className="text-xs font-[family-name:var(--font-mono)] text-[#5D5A54] dark:text-[#A19D94] tabular-nums">
+                    Chasse{' '}
+                    {config.letterSpacing > 0
+                      ? `+${config.letterSpacing}`
+                      : config.letterSpacing}
                   </span>
                 </div>
 
                 <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs text-[#6E6B65]">
+                    <p className="text-xs text-[#6E6B65] dark:text-[#98938B]">
                       Palette active &amp; épaisseur architecturale
                     </p>
-                    <p className="text-sm font-medium text-[#141413]">
+                    <p className="text-sm font-medium text-[#141413] dark:text-[#F6F4EF]">
                       {palette.name} — Trait{' '}
                       <span className="font-[family-name:var(--font-mono)] tabular-nums">
                         {config.strokeWeight.toFixed(1)}px
                       </span>
                     </p>
                   </div>
-                  <span className="text-xs font-[family-name:var(--font-mono)] text-[#5D5A54] tabular-nums">
+                  <span className="text-xs font-[family-name:var(--font-mono)] text-[#5D5A54] dark:text-[#A19D94] tabular-nums">
                     SVG + PNG 2048px + ZIP
                   </span>
                 </div>

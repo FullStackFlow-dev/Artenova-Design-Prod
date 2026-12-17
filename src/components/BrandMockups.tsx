@@ -54,27 +54,27 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
   return (
     <section
       id="apercu-boutique"
-      className="py-16 md:py-24 border-t border-black/8"
+      className="py-12 sm:py-16 lg:py-24 border-t border-black/8 dark:border-white/8"
     >
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div className="max-w-[1440px] 2xl:max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 sm:mb-10">
           <div>
-            <p className="text-xs font-medium text-[#6E6B65] mb-2">
+            <p className="text-xs font-medium text-[#6E6B65] dark:text-[#98938B] mb-2">
               Studio de mockups · {identity.brandName}
             </p>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl md:text-4xl font-semibold tracking-tight text-[#141413] text-balance">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-[#141413] dark:text-[#F6F4EF] text-balance">
               Votre identité appliquée au digital, à l&apos;imprimé et aux réseaux
             </h2>
           </div>
 
-          <div className="inline-flex items-center p-1 bg-[#EAE7E0] rounded-lg self-start">
+          <div className="inline-flex items-center p-1 bg-[#EAE7E0] dark:bg-[#232328] rounded-lg self-start shrink-0">
             <button
               type="button"
               onClick={() => setStoreSurface('light')}
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 storeSurface === 'light'
                   ? 'bg-white text-[#141413] shadow-xs'
-                  : 'text-[#5D5A54] hover:text-[#141413]'
+                  : 'text-[#5D5A54] dark:text-[#A19D94] hover:text-[#141413] dark:hover:text-[#F6F4EF]'
               }`}
             >
               Interface claire
@@ -85,7 +85,7 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
               className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 storeSurface === 'dark'
                   ? 'bg-[#121214] text-[#F6F4EF] shadow-xs'
-                  : 'text-[#5D5A54] hover:text-[#141413]'
+                  : 'text-[#5D5A54] dark:text-[#A19D94] hover:text-[#141413] dark:hover:text-[#F6F4EF]'
               }`}
             >
               Interface sombre
@@ -94,9 +94,9 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
         </div>
 
         {/* Live Storefront / Web Header Browser Frame */}
-        <div className="rounded-xl border border-black/10 overflow-hidden bg-white shadow-sm mb-8">
-          <div className="bg-[#EFECE6] border-b border-black/8 px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5 bg-white/90 border border-black/8 rounded-md px-3 py-1.5 max-w-xs">
+        <div className="rounded-xl border border-black/10 dark:border-white/10 overflow-hidden bg-white dark:bg-[#161619] shadow-sm mb-8">
+          <div className="bg-[#EFECE6] dark:bg-[#1C1C20] border-b border-black/8 dark:border-white/8 px-3 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+            <div className="flex items-center gap-2.5 bg-white/90 dark:bg-[#121214] border border-black/8 dark:border-white/10 rounded-md px-3 py-1.5 max-w-full sm:max-w-xs min-w-0">
               <div
                 className="w-4 h-4 rounded-xs flex items-center justify-center shrink-0"
                 style={{backgroundColor: darkColors.bg}}
@@ -115,14 +115,14 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
                   className="w-3 h-3"
                 />
               </div>
-              <span className="text-xs font-medium text-[#141413] truncate">
+              <span className="text-xs font-medium text-[#141413] dark:text-[#F6F4EF] truncate">
                 {identity.brandName} — {identity.sector}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 bg-white border border-black/8 rounded-md px-3 py-1.5 flex-1 max-w-md">
-              <Lock className="w-3.5 h-3.5 text-[#6E6B65] shrink-0" />
-              <span className="text-xs font-[family-name:var(--font-mono)] text-[#4B4944] truncate">
+            <div className="flex items-center gap-2 bg-white dark:bg-[#121214] border border-black/8 dark:border-white/10 rounded-md px-3 py-1.5 w-full sm:w-auto sm:flex-1 sm:max-w-md min-w-0">
+              <Lock className="w-3.5 h-3.5 text-[#6E6B65] dark:text-[#98938B] shrink-0" />
+              <span className="text-xs font-[family-name:var(--font-mono)] text-[#4B4944] dark:text-[#C5C1B9] truncate min-w-0">
                 {displayUrl}
               </span>
             </div>
@@ -257,9 +257,9 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
         </div>
 
         {/* 4 Brand Touchpoints: Packaging/Business Card, Woven Tag, Mobile/Favicon, Social Media Kit */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 xl:gap-6">
           {/* Touchpoint 1: Rigid Packaging Box & Business Card */}
-          <div className="rounded-xl border border-black/8 bg-white overflow-hidden">
+          <div className="rounded-xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#161619] overflow-hidden">
             <div
               className="aspect-[4/3] flex items-center justify-center p-6 relative"
               style={{backgroundColor: darkColors.bg}}
@@ -290,21 +290,18 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
               </div>
             </div>
             <div className="p-5">
-              <p className="text-xs text-[#6E6B65] mb-1">
+              <p className="text-xs text-[#6E6B65] dark:text-[#98938B] mb-1">
                 Packaging · Marquage à chaud
               </p>
-              <h3 className="text-sm font-semibold text-[#141413]">
+              <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F6F4EF]">
                 Coffret rigide &amp; carte de visite
               </h3>
             </div>
           </div>
 
           {/* Touchpoint 2: Woven Garment / Product Label */}
-          <div className="rounded-xl border border-black/8 bg-white overflow-hidden">
-            <div
-              className="aspect-[4/3] flex items-center justify-center p-6"
-              style={{backgroundColor: '#E8E4DC'}}
-            >
+          <div className="rounded-xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#161619] overflow-hidden">
+            <div className="aspect-[4/3] flex items-center justify-center p-6 bg-[#E8E4DC] dark:bg-[#23221F]">
               <div
                 className="w-36 h-40 rounded-sm border border-dashed flex flex-col items-center justify-between py-4 px-3 shadow-md"
                 style={{
@@ -338,18 +335,18 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
               </div>
             </div>
             <div className="p-5">
-              <p className="text-xs text-[#6E6B65] mb-1">
+              <p className="text-xs text-[#6E6B65] dark:text-[#98938B] mb-1">
                 Textile &amp; Produit · Étiquette
               </p>
-              <h3 className="text-sm font-semibold text-[#141413]">
+              <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F6F4EF]">
                 Griffe tissée &amp; étiquette volante
               </h3>
             </div>
           </div>
 
           {/* Touchpoint 3: Mobile App Icon & Browser Favicon */}
-          <div className="rounded-xl border border-black/8 bg-white overflow-hidden">
-            <div className="aspect-[4/3] bg-[#F2F0EB] flex items-center justify-center gap-4 p-6">
+          <div className="rounded-xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#161619] overflow-hidden">
+            <div className="aspect-[4/3] bg-[#F2F0EB] dark:bg-[#1E1E22] flex items-center justify-center gap-4 p-6">
               <div
                 className="w-20 h-20 rounded-2xl flex items-center justify-center p-3 shadow-lg"
                 style={{backgroundColor: darkColors.bg}}
@@ -388,19 +385,19 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
               </div>
             </div>
             <div className="p-5">
-              <p className="text-xs text-[#6E6B65] mb-1">
+              <p className="text-xs text-[#6E6B65] dark:text-[#98938B] mb-1">
                 Digital · 512×512 px &amp; Favicon
               </p>
-              <h3 className="text-sm font-semibold text-[#141413]">
+              <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F6F4EF]">
                 Icône mobile &amp; onglet navigateur
               </h3>
             </div>
           </div>
 
           {/* Touchpoint 4: Social Media Kit (Banner + Avatar) */}
-          <div className="rounded-xl border border-black/8 bg-white overflow-hidden">
-            <div className="aspect-[4/3] bg-[#EAE7E0] p-5 flex flex-col justify-center">
-              <div className="rounded-lg overflow-hidden border border-black/10 bg-white shadow-sm">
+          <div className="rounded-xl border border-black/8 dark:border-white/10 bg-white dark:bg-[#161619] overflow-hidden">
+            <div className="aspect-[4/3] bg-[#EAE7E0] dark:bg-[#1E1E22] p-5 flex flex-col justify-center">
+              <div className="rounded-lg overflow-hidden border border-black/10 dark:border-white/10 bg-white dark:bg-[#161619] shadow-sm">
                 <div
                   className="h-16 px-4 flex items-center justify-center"
                   style={{backgroundColor: darkColors.bg}}
@@ -424,7 +421,7 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
                 </div>
                 <div className="px-3 pb-3 pt-2 flex items-center gap-2.5">
                   <div
-                    className="w-9 h-9 -mt-6 rounded-full border-2 border-white flex items-center justify-center p-1.5 shadow-xs shrink-0"
+                    className="w-9 h-9 -mt-6 rounded-full border-2 border-white dark:border-[#161619] flex items-center justify-center p-1.5 shadow-xs shrink-0"
                     style={{backgroundColor: darkColors.bg}}
                   >
                     <ArtNovaLogo
@@ -442,10 +439,10 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#141413] truncate">
+                    <p className="text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] truncate">
                       {identity.brandName}
                     </p>
-                    <p className="text-[10px] text-[#6E6B65] truncate">
+                    <p className="text-[10px] text-[#6E6B65] dark:text-[#98938B] truncate">
                       {identity.sector}
                     </p>
                   </div>
@@ -453,10 +450,10 @@ export const BrandMockups: React.FC<BrandMockupsProps> = ({
               </div>
             </div>
             <div className="p-5">
-              <p className="text-xs text-[#6E6B65] mb-1">
+              <p className="text-xs text-[#6E6B65] dark:text-[#98938B] mb-1">
                 Social Kit · Bannière &amp; Avatar
               </p>
-              <h3 className="text-sm font-semibold text-[#141413]">
+              <h3 className="text-sm font-semibold text-[#141413] dark:text-[#F6F4EF]">
                 Kit réseaux sociaux
               </h3>
             </div>

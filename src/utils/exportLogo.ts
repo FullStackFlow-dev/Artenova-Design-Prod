@@ -654,11 +654,20 @@ export async function exportBrandKitZip(
 
   guideFolder?.file('design-tokens.json', JSON.stringify(tokens, null, 2));
 
+  const escapeHtmlText = (s: string) =>
+    s
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  const safeBrandName = escapeHtmlText(identity.brandName);
+  const safeBrandStory = escapeHtmlText(identity.brandStory);
+
   const htmlSheet = `<!doctype html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <title>Charte Graphique — ${identity.brandName}</title>
+  <title>Charte Graphique — ${safeBrandName}</title>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,600;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=DM+Sans:wght@400;600&family=Fraunces:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600&family=Outfit:wght@500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet" />
   <style>
     body { font-family: ${fontPair.bodyFamily}; background: #F6F4EF; color: #141413; margin: 0; padding: 48px; line-height: 1.6; }
@@ -675,8 +684,8 @@ export async function exportBrandKitZip(
 <body>
   <div class="container">
     <p style="font-size:12px;color:#6E6B65;">Charte Graphique Officielle · ArtéNova Design Prod</p>
-    <h1 style="font-size:44px;margin:8px 0 12px;">${identity.brandName}</h1>
-    <p style="color:#5D5A54;max-width:640px;">${identity.brandStory}</p>
+    <h1 style="font-size:44px;margin:8px 0 12px;">${safeBrandName}</h1>
+    <p style="color:#5D5A54;max-width:640px;">${safeBrandStory}</p>
     <div class="card">
       <h2>Logotype Principal</h2>
       <div class="stage">${horizontalSvg}</div>

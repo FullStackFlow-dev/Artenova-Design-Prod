@@ -118,16 +118,46 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleImageFile = async (file: File) => {
-    if (!file.type.startsWith('image/')) {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
       setErrorMessage('Veuillez importer un fichier image (PNG, JPG ou WebP).');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setErrorMessage("L'image sélectionnée est trop volumineuse (max 15 Mo).");
       return;
     }
     setErrorMessage(null);
     const reader = new FileReader();
     reader.onload = async () => {
-      const dataUrl = reader.result as string;
+      let dataUrl = reader.result as string;
+      let targetMime = file.type || 'image/png';
+
+      // Optimise automatiquement les images > 2,4 Mo pour rester sous la limite 4,5 Mo des fonctions Serverless Vercel
+      if (file.size > 2.4 * 1024 * 1024) {
+        dataUrl = await new Promise<string>((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            const ratio = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * ratio));
+            canvas.height = Math.max(1, Math.round(img.height * ratio));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(dataUrl);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            targetMime = 'image/jpeg';
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
+        });
+      }
+
       setImagePreviewUrl(dataUrl);
-      setImageMimeType(file.type || 'image/png');
+      setImageMimeType(targetMime);
       const commaIdx = dataUrl.indexOf(',');
       setImageBase64(commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl);
       const colors = await extractPaletteFromImageDataUrl(dataUrl);
@@ -180,14 +210,27 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
         body: JSON.stringify(payloadBody),
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(
-          data?.error || 'Erreur lors de la génération de l’identité.'
-        );
+      const rawBody = await res.text();
+      let data: Record<string, unknown> | null = null;
+      try {
+        data = rawBody ? (JSON.parse(rawBody) as Record<string, unknown>) : null;
+      } catch {
+        data = null;
       }
 
-      onIdentityGenerated(data as GeneratedBrandPayload);
+      if (!res.ok) {
+        const apiError =
+          data && typeof data.error === 'string'
+            ? data.error
+            : `Erreur serveur (${res.status}) lors de la génération de l’identité.`;
+        throw new Error(apiError);
+      }
+
+      if (!data) {
+        throw new Error('Réponse vide reçue du serveur.');
+      }
+
+      onIdentityGenerated(data as unknown as GeneratedBrandPayload);
     } catch (err) {
       setErrorMessage(
         err instanceof Error
@@ -217,10 +260,10 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border border-black/10 bg-white shadow-xs overflow-hidden mb-10"
+      className="rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#161619] shadow-xs overflow-hidden mb-10 transition-colors"
     >
       {/* Top Mode Switcher Bar */}
-      <div className="px-5 py-3.5 border-b border-black/8 bg-[#FAF9F6] flex flex-wrap items-center justify-between gap-4">
+      <div className="px-5 py-3.5 border-b border-black/8 dark:border-white/8 bg-[#FAF9F6] dark:bg-[#1C1C20] flex flex-wrap items-center justify-between gap-4">
         <div
           role="tablist"
           aria-label="Modes d'entrée du générateur"
@@ -240,8 +283,8 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                 }}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'bg-[#121214] text-[#F6F4EF]'
-                    : 'text-[#5D5A54] hover:text-[#141413] hover:bg-black/5'
+                    ? 'bg-[#121214] text-[#F6F4EF] dark:bg-[#F6F4EF] dark:text-[#121214]'
+                    : 'text-[#5D5A54] dark:text-[#A19D94] hover:text-[#141413] dark:hover:text-[#F6F4EF] hover:bg-black/5 dark:hover:bg-white/6'
                 }`}
               >
                 {tab.icon}
@@ -251,7 +294,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
           })}
         </div>
 
-        <span className="text-xs text-[#6E6B65] hidden sm:inline">
+        <span className="text-xs text-[#6E6B65] dark:text-[#98938B] hidden sm:inline">
           Moteur architectural · Génération multi-sources
         </span>
       </div>
@@ -264,7 +307,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
               <div>
                 <label
                   htmlFor="input-brand-name"
-                  className="block text-xs font-semibold text-[#141413] mb-1.5"
+                  className="block text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5"
                 >
                   Nom de la marque
                 </label>
@@ -274,14 +317,14 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                   value={brandName}
                   onChange={(e) => setBrandName(e.target.value)}
                   placeholder="Ex : Maison Lumière, ArtéNova Shop..."
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 bg-[#FAF9F6] text-[#141413] focus:outline-none focus:border-[#141413] focus:bg-white transition-colors"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 dark:border-white/12 bg-[#FAF9F6] dark:bg-[#1C1C20] text-[#141413] dark:text-[#F6F4EF] placeholder:text-[#6E6B65] dark:placeholder:text-[#7E7A72] focus:outline-none focus:border-[#141413] dark:focus:border-[#C29B57] focus:bg-white dark:focus:bg-[#161619] transition-colors"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="input-sector"
-                  className="block text-xs font-semibold text-[#141413] mb-1.5"
+                  className="block text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5"
                 >
                   Secteur d&apos;activité
                 </label>
@@ -291,14 +334,14 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                   value={sector}
                   onChange={(e) => setSector(e.target.value)}
                   placeholder="Ex : Haute parfumerie, Architecture, Tech..."
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 bg-[#FAF9F6] text-[#141413] focus:outline-none focus:border-[#141413] focus:bg-white transition-colors"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 dark:border-white/12 bg-[#FAF9F6] dark:bg-[#1C1C20] text-[#141413] dark:text-[#F6F4EF] placeholder:text-[#6E6B65] dark:placeholder:text-[#7E7A72] focus:outline-none focus:border-[#141413] dark:focus:border-[#C29B57] focus:bg-white dark:focus:bg-[#161619] transition-colors"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="input-slogan"
-                  className="block text-xs font-semibold text-[#141413] mb-1.5"
+                  className="block text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5"
                 >
                   Slogan ou sous-titre (optionnel)
                 </label>
@@ -308,14 +351,14 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                   value={slogan}
                   onChange={(e) => setSlogan(e.target.value)}
                   placeholder="Ex : ATELIER PARISIEN"
-                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 bg-[#FAF9F6] text-[#141413] focus:outline-none focus:border-[#141413] focus:bg-white transition-colors"
+                  className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 dark:border-white/12 bg-[#FAF9F6] dark:bg-[#1C1C20] text-[#141413] dark:text-[#F6F4EF] placeholder:text-[#6E6B65] dark:placeholder:text-[#7E7A72] focus:outline-none focus:border-[#141413] dark:focus:border-[#C29B57] focus:bg-white dark:focus:bg-[#161619] transition-colors"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-medium text-[#6E6B65] mr-1">
+                <span className="text-xs font-medium text-[#6E6B65] dark:text-[#98938B] mr-1">
                   Style directeur :
                 </span>
                 {STYLES.map((s) => (
@@ -325,8 +368,8 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                     onClick={() => setStyle(s)}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       style === s
-                        ? 'border-[#141413] bg-[#141413] text-[#F6F4EF]'
-                        : 'border-black/10 bg-white text-[#4B4944] hover:border-black/25'
+                        ? 'border-[#141413] bg-[#141413] text-[#F6F4EF] dark:border-[#F6F4EF] dark:bg-[#F6F4EF] dark:text-[#121214]'
+                        : 'border-black/10 dark:border-white/12 bg-white dark:bg-[#1C1C20] text-[#4B4944] dark:text-[#C5C1B9] hover:border-black/25 dark:hover:border-white/30'
                     }`}
                   >
                     {s}
@@ -342,7 +385,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
             <div className="md:col-span-7">
               <label
                 htmlFor="input-url"
-                className="block text-xs font-semibold text-[#141413] mb-1.5"
+                className="block text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5"
               >
                 URL du site web existant à analyser
               </label>
@@ -352,14 +395,14 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                 value={websiteUrl}
                 onChange={(e) => setWebsiteUrl(e.target.value)}
                 placeholder="https://artenova-shop-ecommerce.vercel.app/"
-                className="w-full px-3.5 py-2.5 text-sm font-[family-name:var(--font-mono)] rounded-lg border border-black/12 bg-[#FAF9F6] text-[#141413] focus:outline-none focus:border-[#141413] focus:bg-white transition-colors"
+                className="w-full px-3.5 py-2.5 text-sm font-[family-name:var(--font-mono)] rounded-lg border border-black/12 dark:border-white/12 bg-[#FAF9F6] dark:bg-[#1C1C20] text-[#141413] dark:text-[#F6F4EF] focus:outline-none focus:border-[#141413] dark:focus:border-[#C29B57] focus:bg-white dark:focus:bg-[#161619] transition-colors"
               />
             </div>
 
             <div className="md:col-span-5">
               <label
                 htmlFor="input-url-notes"
-                className="block text-xs font-semibold text-[#141413] mb-1.5"
+                className="block text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5"
               >
                 Objectif de rebranding (optionnel)
               </label>
@@ -369,7 +412,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                 value={urlNotes}
                 onChange={(e) => setUrlNotes(e.target.value)}
                 placeholder="Ex : Positionnement plus luxueux, palette sombre..."
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 bg-[#FAF9F6] text-[#141413] focus:outline-none focus:border-[#141413] focus:bg-white transition-colors"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 dark:border-white/12 bg-[#FAF9F6] dark:bg-[#1C1C20] text-[#141413] dark:text-[#F6F4EF] focus:outline-none focus:border-[#141413] dark:focus:border-[#C29B57] focus:bg-white dark:focus:bg-[#161619] transition-colors"
               />
             </div>
           </div>
@@ -412,37 +455,37 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                   }}
                   className={`border border-dashed rounded-lg p-6 text-center transition-colors cursor-pointer ${
                     isDragging
-                      ? 'border-[#C29B57] bg-[#F6F4EF]'
-                      : 'border-black/20 bg-[#FAF9F6] hover:border-black/40'
+                      ? 'border-[#C29B57] bg-[#F6F4EF] dark:bg-[#232328]'
+                      : 'border-black/20 dark:border-white/20 bg-[#FAF9F6] dark:bg-[#1C1C20] hover:border-black/40 dark:hover:border-white/40'
                   }`}
                 >
-                  <ImagePlus className="w-6 h-6 mx-auto mb-2 text-[#5D5A54]" />
-                  <p className="text-sm font-medium text-[#141413]">
+                  <ImagePlus className="w-6 h-6 mx-auto mb-2 text-[#5D5A54] dark:text-[#A19D94]" />
+                  <p className="text-sm font-medium text-[#141413] dark:text-[#F6F4EF]">
                     Glissez un croquis, un moodboard ou un ancien logo ici
                   </p>
-                  <p className="text-xs text-[#6E6B65] mt-1">
+                  <p className="text-xs text-[#6E6B65] dark:text-[#98938B] mt-1">
                     Ou cliquez pour sélectionner un fichier PNG, JPG ou WebP
                   </p>
                 </div>
               ) : (
-                <div className="flex items-center gap-4 p-3 rounded-lg border border-black/10 bg-[#FAF9F6]">
+                <div className="flex items-center gap-4 p-3 rounded-lg border border-black/10 dark:border-white/10 bg-[#FAF9F6] dark:bg-[#1C1C20]">
                   <img
                     src={imagePreviewUrl}
                     alt="Aperçu de l'inspiration importée"
-                    className="w-20 h-20 object-cover rounded-md border border-black/10 shrink-0"
+                    className="w-20 h-20 object-cover rounded-md border border-black/10 dark:border-white/10 shrink-0"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-[#141413] mb-1.5">
+                    <p className="text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5">
                       Palette extraite automatiquement
                     </p>
                     <div className="flex items-center gap-1.5 flex-wrap">
                       {extractedColors.map((hex) => (
                         <div
                           key={hex}
-                          className="flex items-center gap-1 text-[11px] font-[family-name:var(--font-mono)] text-[#4B4944]"
+                          className="flex items-center gap-1 text-[11px] font-[family-name:var(--font-mono)] text-[#4B4944] dark:text-[#C5C1B9]"
                         >
                           <span
-                            className="w-4 h-4 rounded-xs border border-black/15 inline-block"
+                            className="w-4 h-4 rounded-xs border border-black/15 dark:border-white/20 inline-block"
                             style={{backgroundColor: hex}}
                           />
                           <span>{hex}</span>
@@ -458,7 +501,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                       setExtractedColors([]);
                     }}
                     aria-label="Supprimer l'image"
-                    className="p-1.5 rounded-md text-[#6E6B65] hover:text-[#141413] hover:bg-black/5 cursor-pointer"
+                    className="p-1.5 rounded-md text-[#6E6B65] dark:text-[#A19D94] hover:text-[#141413] dark:hover:text-[#F6F4EF] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -469,7 +512,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
             <div className="md:col-span-5">
               <label
                 htmlFor="input-image-brand"
-                className="block text-xs font-semibold text-[#141413] mb-1.5"
+                className="block text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5"
               >
                 Nom de marque associé (optionnel)
               </label>
@@ -479,7 +522,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                 value={imageBrandHint}
                 onChange={(e) => setImageBrandHint(e.target.value)}
                 placeholder="Ex : Atelier Solis"
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 bg-[#FAF9F6] text-[#141413] focus:outline-none focus:border-[#141413] focus:bg-white transition-colors"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 dark:border-white/12 bg-[#FAF9F6] dark:bg-[#1C1C20] text-[#141413] dark:text-[#F6F4EF] focus:outline-none focus:border-[#141413] dark:focus:border-[#C29B57] focus:bg-white dark:focus:bg-[#161619] transition-colors"
               />
             </div>
           </div>
@@ -490,7 +533,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
             <div>
               <label
                 htmlFor="input-free-prompt"
-                className="block text-xs font-semibold text-[#141413] mb-1.5"
+                className="block text-xs font-semibold text-[#141413] dark:text-[#F6F4EF] mb-1.5"
               >
                 Décrivez l&apos;univers, les valeurs et l&apos;esthétique souhaités
               </label>
@@ -500,18 +543,18 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
                 value={freePrompt}
                 onChange={(e) => setFreePrompt(e.target.value)}
                 placeholder="Ex : Une maison de parfum botanique nommée Sève d’Ambre, inspirée par l’architecture brutaliste et la lumière dorée..."
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 bg-[#FAF9F6] text-[#141413] focus:outline-none focus:border-[#141413] focus:bg-white transition-colors resize-none"
+                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-black/12 dark:border-white/12 bg-[#FAF9F6] dark:bg-[#1C1C20] text-[#141413] dark:text-[#F6F4EF] focus:outline-none focus:border-[#141413] dark:focus:border-[#C29B57] focus:bg-white dark:focus:bg-[#161619] transition-colors resize-none"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#6E6B65]">
-              <span>Idées rapides :</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6E6B65] dark:text-[#98938B]">
+              <span className="shrink-0">Idées rapides :</span>
               {PROMPT_PRESETS.map((preset, i) => (
                 <button
                   key={i}
                   type="button"
                   onClick={() => setFreePrompt(preset)}
-                  className="text-left hover:text-[#141413] underline underline-offset-4 decoration-black/20 cursor-pointer truncate max-w-xs"
+                  className="text-left hover:text-[#141413] dark:hover:text-[#F6F4EF] underline underline-offset-4 decoration-black/20 dark:decoration-white/25 cursor-pointer truncate max-w-full sm:max-w-xs"
                 >
                   {preset}
                 </button>
@@ -521,18 +564,18 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
         )}
 
         {/* Footer Action & Error Feedback */}
-        <div className="mt-5 pt-4 border-t border-black/8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="mt-5 pt-4 border-t border-black/8 dark:border-white/8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="min-h-[1.25rem]">
             {errorMessage ? (
               <p
                 role="alert"
-                className="inline-flex items-center gap-2 text-xs font-medium text-red-700"
+                className="inline-flex items-center gap-2 text-xs font-medium text-red-700 dark:text-red-400"
               >
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMessage}</span>
               </p>
             ) : (
-              <p className="text-xs text-[#6E6B65]">
+              <p className="text-xs text-[#6E6B65] dark:text-[#98938B]">
                 Génère simultanément les 3 logos vectoriels, la palette HEX/RGB,
                 la typographie et les maquettes.
               </p>
@@ -542,7 +585,7 @@ export const BrandGeneratorBar: React.FC<BrandGeneratorBarProps> = ({
           <button
             type="submit"
             disabled={isGenerating}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#121214] text-[#F6F4EF] rounded-lg hover:bg-[#2A2927] transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-semibold bg-[#121214] dark:bg-[#F6F4EF] text-[#F6F4EF] dark:text-[#121214] rounded-lg hover:bg-[#2A2927] dark:hover:bg-[#E7E3DA] transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap shrink-0"
           >
             {isGenerating ? (
               <>

@@ -9,6 +9,42 @@ L'objectif est de simplifier le processus de création d'une identité de marque
 
 ---
 
+## Aperçus de l'application
+
+### Barre d'entrée intelligente (Générateur Multi-Sources)
+Quatre modes d'entrée commutables (*Nom & Secteur*, *Lien de site URL*, *Image / Croquis* et *Prompt libre*) pour lancer la synthèse d'une identité de marque complète.
+
+![Barre d'entrée intelligente — ArtéNova Design Prod](docs/screenshots/01-hero-generateur.png)
+
+### Mode de contraste sombre (Lumière claire / Contraste sombre)
+Bascule complète de l'interface en contraste sombre `#0D0D0F` / `#161619` avec persistance locale et accents champagne `#C29B57`.
+
+![Mode de contraste sombre — ArtéNova Design Prod](docs/screenshots/07-mode-sombre.png)
+
+### Studio de personnalisation vectorielle en temps réel
+Ajustement instantané de la direction créative, du format (horizontal, empilé, icône), de la paire typographique, de la palette chromatique, de l'épaisseur du tracé et exportation directe (SVG, PNG 2048px, Favicon 512px).
+
+![Studio de personnalisation en temps réel](docs/screenshots/02-studio-personnalisation.png)
+
+### Propositions de logos vectoriels et déclinaisons
+Trois concepts architecturaux distincts (*Arche & Étoile Nova*, *Monogramme Géométrique*, *Signature Épurée*) accompagnés de leurs déclinaisons de format.
+
+![Trois propositions de logos vectoriels et déclinaisons](docs/screenshots/03-declinaisons-concepts.png)
+
+### Charte graphique automatisée (HEX / RGB & zone de protection)
+Génération automatique des codes HEX/RGB, des règles d'espacement (`Marge 1×`) et des spécifications typographiques.
+
+![Charte graphique automatisée](docs/screenshots/04-charte-graphique.png)
+
+### Studio de mockups : en-tête web, packaging, textile et réseaux sociaux
+Visualisation directe du logotype sur l'en-tête du site cible, coffret rigide, étiquette tissée, icône mobile / favicon et kit réseaux sociaux.
+
+![Aperçu boutique et en-tête web](docs/screenshots/05-studio-mockups.png)
+
+![Supports physiques, icône mobile et kit réseaux sociaux](docs/screenshots/06-supports-physiques-social.png)
+
+---
+
 ## 1. Présentation du projet
 
 ArtéNova Design Prod associe intelligence artificielle générative, design graphique et outils de personnalisation vectorielle dans une interface web interactive.
@@ -110,72 +146,63 @@ Le Brand Kit regroupe notamment :
 
 ## 3. Architecture technique
 
-Le projet repose sur une architecture web composée d'une interface React, d'un serveur Express et d'une intégration avec Google Gemini.
+Le projet repose sur une architecture hybride composée d'un frontend React/Vite (`dist/`), d'un module API Express partagé (`server/brandApi.ts`) et d'une intégration serveur avec Google Gemini, exécutable aussi bien en local (`server.ts`) qu'en **Vercel Serverless Function** (`api/index.ts`).
 
 ### Architecture générale
 
-```text
-ArtéNova Design Prod
-│
-├── Frontend
-│   ├── React 19
-│   ├── TypeScript
-│   ├── Tailwind CSS 4
-│   ├── Vite
-│   ├── Lucide React
-│   └── Motion
-│
-├── Backend
-│   ├── Node.js
-│   ├── Express.js
-│   ├── Google GenAI SDK
-│   ├── Gemini API
-│   └── REST API
-│
-├── Generation Engine
-│   ├── Brand Generation
-│   ├── Website Analysis
-│   ├── Image Analysis
-│   └── Prompt-Based Generation
-│
-└── Export Engine
-    ├── SVG Generator
-    ├── PNG Renderer
-    ├── Favicon Generator
-    └── Brand Kit ZIP Generator
+```mermaid
+flowchart TB
+    Root[ArtéNova Design Prod]
+    Root --> FE[Frontend — Vite SPA]
+    Root --> API[Backend Express — server/brandApi.ts]
+    Root --> RT[Runtimes d'exécution]
+    Root --> EE[Export Engine]
+
+    subgraph Frontend
+        FE --> R[React 19]
+        FE --> TS[TypeScript]
+        FE --> TW[Tailwind CSS 4]
+        FE --> V[Vite 8]
+        FE --> L[Lucide React]
+        FE --> M[Motion]
+    end
+
+    subgraph Backend[Backend & Sécurité]
+        API --> VAL[Validation · SSRF · MIME · Taille]
+        API --> RL[Limiteur anti-rafale]
+        API --> SDK[Google GenAI SDK]
+        SDK --> GEM[Gemini Interactions API]
+    end
+
+    subgraph Runtimes[Runtimes Local & Vercel]
+        RT --> LOC[server.ts — Développement & Local]
+        RT --> VRC[api/index.ts — Vercel Serverless]
+    end
+
+    subgraph Export_Engine[Export Engine]
+        EE --> SVG[SVG Generator]
+        EE --> PNG[PNG Renderer 2048px]
+        EE --> FAV[Favicon Generator 512px]
+        EE --> ZIP[Brand Kit ZIP + HTML]
+    end
 ```
 
 ### Flux de génération
 
-```text
-Utilisateur
-    │
-    ▼
-Interface React
-    │
-    ▼
-Brand Generator
-    │
-    ▼
-POST /api/generate-brand
-    │
-    ▼
-Express Backend
-    │
-    ▼
-Google Gemini API
-    │
-    ▼
-Génération structurée JSON
-    │
-    ▼
-Validation et normalisation
-    │
-    ▼
-Interface de personnalisation
-    │
-    ▼
-Exportation des ressources
+```mermaid
+flowchart TD
+    U([Utilisateur]) --> UI[Interface React]
+    UI --> GEN[Brand Generator Multi-Sources]
+    GEN -->|POST /api/generate-brand| ROUTE{Vercel Rewrite / Local Server}
+    ROUTE --> API[Express App — server/brandApi.ts]
+    API --> SEC[Contrôles : Mode · URL publique · Image ≤ 2,5 Mo · Rate limit]
+    SEC --> GEM[Google Gemini API — gemini-4-hydrogen]
+    GEM -->|Pic de charge 503| RETRY[Réessai exponentiel & bascule gemini-3.5-flash-lite]
+    RETRY --> JSON[Génération structurée JSON]
+    GEM --> JSON
+    JSON --> VAL[Validation & normalisation]
+    VAL --> STUDIO[Interface de personnalisation en temps réel]
+    STUDIO --> EXP[Exportation SVG · PNG · Favicon · Brand Kit ZIP]
 ```
 
 ---
@@ -219,34 +246,46 @@ Exportation des ressources
 ```text
 Artenova-Design-Prod/
 │
+├── api/
+│   └── index.ts                  # Point d'entrée Serverless Vercel (export default app)
+│
+├── server/
+│   └── brandApi.ts               # Module API Express partagé (validation, sécurité, Gemini)
+│
 ├── src/
-│   ├── assets/
-│   │
 │   ├── components/
 │   │   ├── ArtNovaLogo.tsx
 │   │   ├── BrandGeneratorBar.tsx
 │   │   ├── BrandMockups.tsx
 │   │   └── BrandVariations.tsx
-│   │
 │   ├── types/
 │   │   └── brand.ts
-│   │
 │   ├── utils/
 │   │   └── exportLogo.ts
-│   │
 │   ├── App.tsx
 │   ├── main.tsx
 │   └── index.css
+│
+├── docs/
+│   ├── VERCEL_DEPLOYMENT.md      # Guide complet de déploiement Vercel
+│   └── screenshots/
+│       ├── 01-hero-generateur.png
+│       ├── 02-studio-personnalisation.png
+│       ├── 03-declinaisons-concepts.png
+│       ├── 04-charte-graphique.png
+│       ├── 05-studio-mockups.png
+│       ├── 06-supports-physiques-social.png
+│       └── 07-mode-sombre.png
 │
 ├── .env.example
 ├── .gitignore
 ├── index.html
 ├── package.json
 ├── bun.lock
-├── server.ts
+├── server.ts                     # Serveur local (dev Vite + prod statique)
 ├── tsconfig.json
+├── vercel.json                   # Configuration Vercel (Build, Functions, Rewrites)
 ├── vite.config.ts
-│
 └── README.md
 ```
 
@@ -287,67 +326,42 @@ bun install
 
 ### 6.3. Configurer les variables d'environnement
 
-Créer un fichier `.env` à la racine du projet.
+Copier `.env.example` vers `.env` à la racine du projet :
 
 ```env
-GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
-
-APP_URL="http://localhost:3000"
-
+GEMINI_API_KEY=your_gemini_api_key
+APP_URL=http://localhost:3000
 PORT=3000
 ```
 
 Variables :
 
-| Variable | Description |
+| Variable | Description | Environnements |
+|---|---|---|
+| `GEMINI_API_KEY` | Clé API Google Gemini (côté serveur uniquement). | Local, Preview Vercel, Production Vercel |
+| `APP_URL` | URL locale de l'application (optionnelle sur Vercel). | Local |
+| `PORT` | Port d'écoute du serveur Express local (`3000` par défaut). | Local |
+
+**Important :** la clé API doit rester exclusivement côté serveur. Ne jamais l'exposer dans une variable `VITE_*`, dans `vercel.json` ou dans un dépôt Git public.
+
+### 6.4. Démarrage et commandes locales
+
+| Commande | Rôle |
 |---|---|
-| GEMINI_API_KEY | Clé API utilisée pour les requêtes Google Gemini. |
-| APP_URL | URL de l'application. |
-| PORT | Port d'écoute du serveur Express. |
-
-**Important :** la clé API doit rester exclusivement côté serveur. Ne jamais l'exposer dans le code frontend ou dans un dépôt Git public.
-
-### 6.4. Lancer le projet
-
-Avec npm :
-
-```bash
-npm run dev
-```
-
-Avec Bun :
-
-```bash
-bun run dev
-```
-
-Le serveur démarre sur :
-
-```text
-http://localhost:3000
-```
-
-### 6.5. Compiler le projet
-
-```bash
-npm run build
-```
-
-### 6.6. Vérifier le typage TypeScript
-
-```bash
-npm run lint
-```
+| `npm run dev` | Démarre le serveur Express local avec Vite HMR en middleware sur `http://localhost:3000`. |
+| `npm run lint` | Vérifie le typage TypeScript complet (`tsc --noEmit`). |
+| `npm run build` | Compile le frontend React/Vite dans `dist/`. |
+| `npm start` | Démarre le serveur local via Node.js (`node server.ts`, Node `22.x`). |
+| `npm run preview` | Prévisualise le build `dist/` avec Vite. |
 
 ---
 
 ## 7. API REST
 
-### Endpoint disponible
+### Endpoints disponibles
 
-**POST `/api/generate-brand`**
-
-Cet endpoint centralise les requêtes de génération d'identités visuelles.
+1. **`GET /api/health`** : contrôle de disponibilité du backend (`200 OK`, `{ "status": "ok", "service": "artenova-design-prod" }`).
+2. **`POST /api/generate-brand`** : centralise la génération d'identité visuelle pour les 4 modes (`brand`, `url`, `image`, `prompt`).
 
 Exemple de requête :
 
@@ -361,62 +375,68 @@ Exemple de requête :
 }
 ```
 
-Les quatre modes disponibles sont :
+### Codes de statut et validation
 
-```text
-brand
-url
-image
-prompt
-```
-
-### Réponse
-
-L'API retourne une structure JSON contenant notamment :
-
-```json
-{
-  "brandName": "ArtéNova",
-  "subtitle": "DESIGN STUDIO",
-  "tagline": "Identité architecturale et présence digitale.",
-  "sector": "Design & E-Commerce",
-  "styleKey": "luxe",
-  "fontPairId": "cormorant-jakarta",
-  "palette": {
-    "name": "Obsidienne & Or",
-    "lightBg": "#F6F4EF",
-    "lightInk": "#141413",
-    "darkBg": "#121214",
-    "darkInk": "#F6F4EF",
-    "accent": "#C29B57"
-  },
-  "concepts": [],
-  "brandStory": "Une identité construite autour de proportions géométriques."
-}
-```
-
-Les valeurs ci-dessus illustrent le format de réponse attendu.
+- `200 OK` : identité visuelle structurée générée et normalisée.
+- `400 Bad Request` : JSON malformé, mode inconnu, URL non publique/non HTTP(S), image invalide ou MIME non supporté.
+- `405 Method Not Allowed` : méthode HTTP autre que `POST` sur `/api/generate-brand`.
+- `413 Payload Too Large` : image dépassant `2,5 Mo` décodés ou requête dépassant `4 Mo`.
+- `429 Too Many Requests` : dépassement du seuil anti-rafale (20 requêtes / minute / IP).
+- `503 Service Unavailable` : clé `GEMINI_API_KEY` absente ou indisponibilité temporaire du modèle Gemini.
 
 ---
 
-## 8. Sécurité et bonnes pratiques
+## 8. Déploiement sur Vercel
 
-Le projet utilise une clé API externe pour accéder aux services d'intelligence artificielle.
+Le projet est configuré pour un déploiement direct sur Vercel (`vercel.json`) avec compilation statique dans `dist/` et exécution de l'API Express dans `api/index.ts`.
 
-Quelques règles essentielles :
+| Paramètre Vercel | Valeur |
+|---|---|
+| Framework Preset | `Vite` |
+| Build Command | `npm run build` |
+| Output Directory | `dist` |
+| Install Command | `npm install` |
+| Root Directory | `./` |
+| Node.js Runtime | `22.x` |
 
-- Conserver les clés API dans les variables d'environnement.
-- Ne jamais versionner le fichier `.env`.
-- Utiliser `.env.example` comme modèle de configuration.
-- Éviter de transmettre des informations sensibles dans les prompts.
-- Vérifier les entrées utilisateur côté serveur.
-- Limiter les requêtes et contrôler les coûts associés à l'API Gemini.
-- Mettre en place une validation renforcée des URL externes.
-- Configurer des protections contre les abus de l'API.
+### Procédure rapide (PowerShell)
+
+```powershell
+# 1. Vérifier le typage et le build
+npm run lint
+npm run build
+
+# 2. Lier le projet et configurer la clé API
+vercel link
+vercel env add GEMINI_API_KEY preview
+vercel env add GEMINI_API_KEY production
+
+# 3. Déployer en Preview et tester avant toute mise en Production
+vercel
+
+# 4. Vérifier l'endpoint de santé sur l'URL Preview
+Invoke-RestMethod -Uri "https://votre-preview.vercel.app/api/health"
+
+# 5. Promouvoir en Production après validation
+vercel --prod
+```
+
+Consultez le guide détaillé dans **[docs/VERCEL_DEPLOYMENT.md](docs/VERCEL_DEPLOYMENT.md)** pour la checklist complète post-déploiement et le dépannage.
 
 ---
 
-## 9. Perspectives d'évolution
+## 9. Sécurité et bonnes pratiques
+
+- Clé `GEMINI_API_KEY` conservée exclusivement côté serveur (`process.env.GEMINI_API_KEY`) ; `.env*` ignoré par `.gitignore`.
+- Validation stricte du mode (`brand`, `url`, `image`, `prompt`), des longueurs de champs et des types MIME (`PNG`, `JPEG`, `WebP`).
+- Filtrage en amont des URLs en mode `url` (`http://`/`https://` uniquement, blocage de `localhost`, IP privées RFC1918 et adresses de métadonnées).
+- Plafonnement de charge utile (`4 Mo` JSON / `2,5 Mo` image décodée) compatible avec la limite de `4,5 Mo` de Vercel.
+- En-têtes de sécurité (`X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Cache-Control: no-store`) et sanitisation des messages d'erreur HTTP.
+- Limiteur de débit en mémoire contre les appels abusifs.
+
+---
+
+## 10. Perspectives d'évolution
 
 Plusieurs améliorations peuvent enrichir les prochaines versions :
 
@@ -437,7 +457,7 @@ Ces fonctionnalités constituent des pistes d'évolution et ne sont pas présent
 
 ---
 
-## 10. Licence et utilisation
+## 11. Licence et utilisation
 
 Ce projet est destiné à des fins d'apprentissage, de développement technique, d'expérimentation avec l'intelligence artificielle générative et de constitution d'un portfolio professionnel.
 
@@ -447,7 +467,7 @@ Les dépendances et services tiers restent soumis à leurs propres conditions d'
 
 ---
 
-## 11. Auteur et dépôt
+## 12. Auteur et dépôt
 
 **Organisation GitHub :** FullStackFlow-dev
 
